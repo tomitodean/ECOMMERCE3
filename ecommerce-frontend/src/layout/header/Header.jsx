@@ -6,6 +6,7 @@ import { faHeart, faMagnifyingGlass, faUser, faRightFromBracket } from "@fortawe
 import CartMenu from "../../components/cart-menu/CartMenu"
 import logo from "../../assets/images/logo/logoLDblanco.svg"
 import { useUser } from "../../context/useUser"
+import { useFavoritos } from "../../context/useFavoritos"
 import { CATEGORIAS } from "../../data/categorias"
 import "./Header.css"
 
@@ -21,6 +22,7 @@ const CATEGORIAS_MENU = [
 function Header() {
 
   const { user, isLogged, isAdmin, logout } = useUser()
+  const { cantidadFavoritos } = useFavoritos()
   const navigate = useNavigate()
 
   // Lo que la persona escribe en el buscador
@@ -80,9 +82,15 @@ function Header() {
               </p>
             )}
           </div>
-          <a href="#" className="icon-circle" aria-label="Favoritos">
+          {/* FAVORITOS: lleva a la página de favoritos y muestra cuántos hay (como el carrito) */}
+          <Link
+            to="/favoritos"
+            className="icon-circle"
+            aria-label={`Favoritos: ${cantidadFavoritos} ${cantidadFavoritos === 1 ? "producto" : "productos"}`}
+          >
             <FontAwesomeIcon icon={faHeart} />
-          </a>
+            {cantidadFavoritos > 0 && <span className="cart-number">{cantidadFavoritos}</span>}
+          </Link>
           {/* CARRITO: ícono + menú desplegable */}
           <CartMenu />
         </div>

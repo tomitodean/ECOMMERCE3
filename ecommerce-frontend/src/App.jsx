@@ -16,6 +16,7 @@ import AdminLayout from './layout/admin/AdminLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import PaymentResult from './pages/payment/PaymentResult'
 import MisPedidos from './pages/mis-pedidos/MisPedidos'
+import Favoritos from './pages/favoritos/Favoritos'
 import './pages/products/Products.css'
 
 import { Route, Routes } from 'react-router'
@@ -39,6 +40,9 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/pages/productodetail.html" element={<Header />} />
           <Route path="/pages/productodetail.html" element={<Footer />} />
+
+          {/* Favoritos: funciona con o sin sesión (sin sesión se guardan en el navegador) */}
+          <Route path="/favoritos" element={<Favoritos />} />
 
           {/* Pedidos del cliente: hay que estar logueado (cualquier rol) */}
           <Route

@@ -1,4 +1,6 @@
+import mongoose from "mongoose";
 import User from "../models/User.model.js";
+import Product from "../models/Product.model.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
@@ -236,4 +238,89 @@ async function deleteUser(req, res) {
     }
 }
 
-export { createUser, loginUser, getUsers, getUserById, updateUser, deleteUser };
+// ===========================================================
+// FAVORITOS del usuario logueado (las rutas usan /me: el id sale del token)
+// ===========================================================
+
+// Devuelve los productos favoritos completos (con nombre, precio, foto...)
+async function respuestaFavoritos(res, userId, status = 200) {
+    const user = await User.findById(userId).populate("favoritos");
+    if (!user) {
+        return res.status(404).send({ success: false, message: "Usuario no encontrado" });
+    }
+    // Si un producto se borró, populate lo deja en null: lo saco de la lista
+    const favoritos = user.favoritos.filter(Boolean);
+    return res.status(status).send({ success: true, message: "Favoritos del usuario", favoritos });
+}
+
+// GET /api/users/me/favoritos
+async function getFavoritos(req, res) {
+    try {
+        return await respuestaFavoritos(res, req.user._id);
+    } catch (error) {
+        console.log(error);
+        return res.status(500).send({ success: false, message: "Error al obtener los favoritos" });
+    }
+}
+
+// POST /api/users/me/favoritos/:productId  → lo agrega
+// $addToSet: si ya estaba, no lo repite
+async function agregarFavorito(req, res) {
+    try {
+        const { productId } = req.params;
+        if (!mongoose.isValidObjectId(productId) || !(await Product.exists({ _id: productId }))) {
+            return res.status(404).send({ success: false, message: "Producto no encontrado" });
+        }
+        await User.updateOne({ _id: req.user._id }, { $addToSet: { favoritos: productId } });
+        return await respuestaFavoritos(res, req.user._id, 201);
+    } catch (error) {
+        console.log(error);
+        return res.status(500).send({ success: false, message: "Error al agregar el favorito" });
+    }
+}
+
+// DELETE /api/users/me/favoritos/:productId  → lo quita ($pull)
+async function quitarFavorito(req, res) {
+    try {
+        const { productId } = req.params;
+        if (mongoose.isValidObjectId(productId)) {
+            await User.updateOne({ _id: req.user._id }, { $pull: { favoritos: productId } });
+        }
+        return await respuestaFavoritos(res, req.user._id);
+    } catch (error) {
+        console.log(error);
+        return res.status(500).send({ success: false, message: "Error al quitar el favorito" });
+    }
+}
+
+// PUT /api/users/me/favoritos  Body: { ids: ["...", "..."] }
+// Suma a la cuenta los favoritos que el cliente marcó ANTES de iniciar sesión
+// (los tenía guardados en el navegador). No borra los que ya tenía.
+async function sumarFavoritos(req, res) {
+    try {
+        const ids = Array.isArray(req.body?.ids) ? req.body.ids : [];
+        const validos = ids.filter((id) => mongoose.isValidObjectId(id)).slice(0, 200);
+        // Solo los que existen de verdad
+        const existentes = await Product.find({ _id: { $in: validos } }).distinct("_id");
+        if (existentes.length > 0) {
+            await User.updateOne({ _id: req.user._id }, { $addToSet: { favoritos: { $each: existentes } } });
+        }
+        return await respuestaFavoritos(res, req.user._id);
+    } catch (error) {
+        console.log(error);
+        return res.status(500).send({ success: false, message: "Error al guardar los favoritos" });
+    }
+}
+
+export {
+    createUser,
+    loginUser,
+    getUsers,
+    getUserById,
+    updateUser,
+    deleteUser,
+    getFavoritos,
+    agregarFavorito,
+    quitarFavorito,
+    sumarFavoritos,
+};

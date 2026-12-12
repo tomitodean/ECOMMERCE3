@@ -5,6 +5,7 @@ import App from './App.jsx'
 import { BrowserRouter } from 'react-router'
 import { UserProvider } from './context/UserProvider'
 import { OrderProvider } from './context/OrderProvider'
+import { FavoritosProvider } from './context/FavoritosProvider'
 
 // Los providers envuelven toda la app: así el usuario logueado y el carrito
 // están disponibles en cualquier componente, sin pasar props.
@@ -13,9 +14,12 @@ createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <StrictMode>
       <UserProvider>
-        <OrderProvider>
-          <App />
-        </OrderProvider>
+        {/* FavoritosProvider va adentro de UserProvider: necesita saber si hay sesión */}
+        <FavoritosProvider>
+          <OrderProvider>
+            <App />
+          </OrderProvider>
+        </FavoritosProvider>
       </UserProvider>
     </StrictMode>
   </BrowserRouter>

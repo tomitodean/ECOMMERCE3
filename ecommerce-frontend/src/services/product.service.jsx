@@ -3,7 +3,7 @@ import api from "./api.js"
 // El backend guarda los productos con nombres en inglés (name, price, image, category, _id)
 // y los componentes usan nombres en español (nombre, precio, imagen, categoria, id).
 // Esta función "traduce" cada producto para que los componentes no tengan que cambiar.
-function adaptarProducto(p) {
+export function adaptarProducto(p) {
   return {
     ...p,
     id: p._id,

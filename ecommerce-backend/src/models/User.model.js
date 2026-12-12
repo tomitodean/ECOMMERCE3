@@ -55,6 +55,12 @@ const userSchema = new Schema(
             type: String,
             trim: true,
         },
+
+        // Productos que el cliente marcó con el corazón (ids de Product)
+        favoritos: {
+            type: [{ type: Schema.Types.ObjectId, ref: "Product" }],
+            default: [],
+        },
     },
     {
         timestamps: true, // Agrega createdAt y updatedAt automáticamente

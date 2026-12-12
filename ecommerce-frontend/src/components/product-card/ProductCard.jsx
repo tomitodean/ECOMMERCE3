@@ -1,5 +1,9 @@
 import { Link } from "react-router"
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+import { faHeart as faHeartLleno } from "@fortawesome/free-solid-svg-icons"
+import { faHeart as faHeartVacio } from "@fortawesome/free-regular-svg-icons"
 import { useCart } from "../../context/CartContext"
+import { useFavoritos } from "../../context/useFavoritos"
 import "./ProductCard.css"
 
 // Etiquetas que puede llevar una tarjeta (se elige con product.etiqueta)
@@ -12,6 +16,8 @@ const ETIQUETAS = {
 // linkDetalle es opcional: si no se pasa, "Más detalles" lleva a /products/:id
 function ProductCard({ product, linkDetalle }) {
   const { agregarAlCarrito } = useCart()
+  const { esFavorito, toggleFavorito } = useFavoritos()
+  const favorito = esFavorito(product.id)
 
   const etiqueta = ETIQUETAS[product.etiqueta]
 
@@ -30,6 +36,17 @@ function ProductCard({ product, linkDetalle }) {
           {etiqueta}
         </span>
       )}
+      {/* CORAZÓN: agrega o quita de favoritos */}
+      <button
+        type="button"
+        className={favorito ? "card-favorito card-favorito-activo" : "card-favorito"}
+        aria-pressed={favorito}
+        aria-label={favorito ? `Quitar ${product.nombre} de favoritos` : `Agregar ${product.nombre} a favoritos`}
+        title={favorito ? "Quitar de favoritos" : "Agregar a favoritos"}
+        onClick={() => toggleFavorito(product)}
+      >
+        <FontAwesomeIcon icon={favorito ? faHeartLleno : faHeartVacio} />
+      </button>
       <div className="card-image">
         <img
           className="img-producto"

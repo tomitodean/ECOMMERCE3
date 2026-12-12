@@ -17,6 +17,7 @@ import { faHeart as faHeartVacio } from "@fortawesome/free-regular-svg-icons"
 import { getProductById, subirArchivoCliente } from "../../services/product.service"
 import { mensajeDeError } from "../../services/api"
 import { useCart } from "../../context/CartContext"
+import { useFavoritos } from "../../context/useFavoritos"
 import { getDetallesProducto } from "../../data/detallesProducto.jsx"
 import "./ProductDetail.css"
 
@@ -62,7 +63,6 @@ function ProductDetail() {
   const [ancho, setAncho] = useState("") // cm, solo para la medida personalizada
   const [alto, setAlto] = useState("")
   const [cantidad, setCantidad] = useState(1)
-  const [esFavorito, setEsFavorito] = useState(false)
 
   // Archivo del cliente: se sube a Cloudinary apenas lo elige
   const [archivo, setArchivo] = useState(null) // { url, nombre } cuando ya se subió
@@ -72,6 +72,7 @@ function ProductDetail() {
   const [faltaMedida, setFaltaMedida] = useState("")
 
   const { agregarAlCarrito } = useCart()
+  const { esFavorito: estaEnFavoritos, toggleFavorito } = useFavoritos()
 
   useEffect(() => {
     async function obtenerProducto() {
@@ -83,7 +84,6 @@ function ProductDetail() {
       setAncho("")
       setAlto("")
       setCantidad(1)
-      setEsFavorito(false)
       setArchivo(null)
       setFaltaMedida("")
 
@@ -189,6 +189,9 @@ function ProductDetail() {
     aviso: product.aviso || deLaCategoria.aviso,
   }
   const medidas = armarMedidas(product, deLaCategoria)
+
+  // El corazón usa los favoritos guardados (cuenta o navegador), no un estado de esta página
+  const esFavorito = estaEnFavoritos(product.id)
 
   // Con stock 0 se muestra "Sin stock" y no se puede agregar al carrito
   const sinStock = product.stock !== undefined && Number(product.stock) <= 0
@@ -378,7 +381,7 @@ function ProductDetail() {
               }
               aria-pressed={esFavorito}
               aria-label={esFavorito ? "Quitar de favoritos" : "Agregar a favoritos"}
-              onClick={() => setEsFavorito(!esFavorito)}
+              onClick={() => toggleFavorito(product)}
             >
               <FontAwesomeIcon icon={esFavorito ? faHeartLleno : faHeartVacio} />
             </button>
