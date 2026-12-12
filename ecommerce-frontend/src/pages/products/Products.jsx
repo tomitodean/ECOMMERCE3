@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import ProductContainer from '../../components/product-container/ProductContainer'
+import { nombreCategoria } from '../../data/categorias'
 
 // Opciones del menú "Ordenar". "valor" es lo que se manda al backend en ?sort=
 // (el "-" adelante = de mayor a menor). "Destacados" no manda sort: usa el orden por defecto.
@@ -13,15 +14,6 @@ const OPCIONES_ORDEN = [
     { label: "Mayor precio", valor: "-price" },
     { label: "Nombre (A-Z)", valor: "name" },
 ]
-
-// Nombre lindo de cada categoría (en la URL viaja el valor, ej: "dtf-uv")
-const NOMBRES_CATEGORIA = {
-    "dtf-uv": "DTF UV",
-    "dtf-textil": "DTF Textil",
-    carteleria: "Cartelería",
-    gigantografias: "Gigantografías",
-    impresiones: "Impresión Digital",
-}
 
 function Products() {
     // Lo que viene en la URL. Ej: /products?qname=vinilo → qname = "vinilo"
@@ -67,7 +59,7 @@ function Products() {
 
             {category && (
                 <p style={{ textAlign: "center", margin: "1rem 0" }}>
-                    Categoría: <strong>{NOMBRES_CATEGORIA[category] || category}</strong>
+                    Categoría: <strong>{nombreCategoria(category)}</strong>
                 </p>
             )}
 

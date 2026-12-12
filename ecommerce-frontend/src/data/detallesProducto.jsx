@@ -18,6 +18,27 @@ const DETALLES_POR_CATEGORIA = {
     medidas: ["1/2 mt", "1 mt", "2 mts", "Medida personalizada"],
     aviso: "Importante: Enviar el archivo en png con fondo transparente.",
   },
+  "corporeos": {
+    subtitulo: "Letras y logos corpóreos en acrílico, PVC o MDF",
+    detallePrecio: "Cotización según medida",
+    tituloMedidas: "Altura de las letras",
+    medidas: ["10 cm", "20 cm", "30 cm", "Medida personalizada"],
+    aviso: "Importante: Enviar el logo en vector (ai, pdf o svg).",
+  },
+  "banners": {
+    subtitulo: "Banners roll up y de pie, listos para armar",
+    detallePrecio: "Cotización según medida",
+    tituloMedidas: "Medidas del banner",
+    medidas: ["80 x 200 cm", "100 x 200 cm", "120 x 200 cm", "Medida personalizada"],
+    aviso: "Importante: Enviar el archivo en pdf en buena calidad.",
+  },
+  "vinilos": {
+    subtitulo: "Vinilos de corte e impresos para vidrieras, vehículos y paredes",
+    detallePrecio: "Cotización el metro cuadrado",
+    tituloMedidas: "Medidas del vinilo",
+    medidas: ["50 x 50 cm", "100 x 50 cm", "100 x 100 cm", "Medida personalizada"],
+    aviso: "Importante: Enviar el archivo en vector o pdf.",
+  },
   "carteleria": {
     subtitulo: "Carteles a medida para tu local o emprendimiento",
     detallePrecio: "Cotización según medida",

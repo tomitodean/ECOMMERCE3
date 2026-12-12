@@ -1,5 +1,6 @@
-// Carga en MongoDB los 3 productos que antes estaban escritos a mano en el inicio
-// (Home.jsx): DTF UV, DTF Textil y Corpóreos. Sube sus fotos a Cloudinary.
+// Carga en MongoDB las 8 categorías de la tienda y los 3 productos que antes estaban
+// escritos a mano en el inicio (Home.jsx): DTF UV, DTF Textil y Corpóreos.
+// Sube las fotos de los productos a Cloudinary.
 // Uso (desde la carpeta ecommerce-backend):  npm run seed:productos
 //
 // Se puede correr más de una vez: si el producto ya existe (mismo nombre), lo actualiza
@@ -12,6 +13,20 @@ import mongoose from "mongoose";
 import { connectDB } from "./src/config/db.js";
 import cloudinary from "./src/config/cloudinary.js";
 import Product from "./src/models/Product.model.js";
+import Category from "./src/models/Category.model.js";
+
+// Las 8 categorías de la tienda (las mismas del menú "Productos" del frontend,
+// ecommerce-frontend/src/data/categorias.js). Se guardan en la colección "categories".
+const CATEGORIAS = [
+    "DTF UV",
+    "DTF Textil",
+    "Corpóreos",
+    "Cartelería",
+    "Gigantografía",
+    "Impresión Digital",
+    "Banners",
+    "Vinilos",
+];
 
 // Las fotos están en el frontend: ../ecommerce-frontend/src/assets/images/productos
 const carpetaActual = path.dirname(fileURLToPath(import.meta.url));
@@ -43,7 +58,7 @@ const productos = [
         description:
             "Carteles corpóreos con impresión 3D, con acrílico de alta calidad, ideales para destacar tu marca con elegancia y durabilidad.",
         price: 50000,
-        category: "carteleria",
+        category: "corporeos",
         detallePrecio: "Cotización según medida",
         foto: "CORPOREOS 3D ACRILICO.png",
     },
@@ -51,6 +66,14 @@ const productos = [
 
 try {
     await connectDB();
+
+    // 1. Categorías: las creo si no existen (si ya están, no hace nada)
+    for (const name of CATEGORIAS) {
+        await Category.updateOne({ name }, { $setOnInsert: { name } }, { upsert: true });
+    }
+    console.log(`✔ Categorías: ${CATEGORIAS.join(", ")}`);
+
+    // 2. Productos destacados
 
     for (const { foto, ...datos } of productos) {
         const rutaFoto = path.join(CARPETA_FOTOS, foto);
@@ -81,7 +104,7 @@ try {
         console.log(`✔ ${resultado.name}  →  ${resultado._id}`);
     }
 
-    console.log("\nListo: los productos están en MongoDB y marcados como destacados.");
+    console.log("\nListo: las categorías y los productos están en MongoDB (los productos, como destacados).");
 } catch (error) {
     console.error("Error al cargar los productos:", error.message);
     process.exitCode = 1;

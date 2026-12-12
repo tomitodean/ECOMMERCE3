@@ -6,22 +6,16 @@ import { faHeart, faMagnifyingGlass, faUser, faRightFromBracket } from "@fortawe
 import CartMenu from "../../components/cart-menu/CartMenu"
 import logo from "../../assets/images/logo/logoLDblanco.svg"
 import { useUser } from "../../context/useUser"
+import { CATEGORIAS } from "../../data/categorias"
 import "./Header.css"
 
 
-// Links del desplegable "Productos". Las categorías coinciden con las del admin
-// (data/detallesProducto.jsx); los que no son una categoría buscan por nombre.
+// Links del desplegable "Productos": "Ver todos" + una opción por categoría.
+// Las categorías salen de data/categorias.js (la misma lista que usa el admin).
 const CATEGORIAS_MENU = [
   // Sin filtros: el catálogo muestra TODOS los productos
   { label: "Ver todos", to: "/products" },
-  { label: "DTF UV", to: "/products?category=dtf-uv" },
-  { label: "DTF Textil", to: "/products?category=dtf-textil" },
-  { label: "Corpóreos", to: "/products?qname=corp" },
-  { label: "Cartelería", to: "/products?category=carteleria" },
-  { label: "Gigantografía", to: "/products?category=gigantografias" },
-  { label: "Impresión Digital", to: "/products?category=impresiones" },
-  { label: "Banners", to: "/products?qname=banner" },
-  { label: "Vinilos", to: "/products?qname=vinilo" },
+  ...CATEGORIAS.map((c) => ({ label: c.label, to: `/products?category=${c.value}` })),
 ]
 
 function Header() {

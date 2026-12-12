@@ -10,6 +10,7 @@ import {
     medidasATexto,
 } from "../../services/product.service";
 import { getDetallesProducto } from "../../data/detallesProducto.jsx";
+import { CATEGORIAS } from "../../data/categorias";
 import { useEffect, useState } from "react";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { fas } from "@fortawesome/free-solid-svg-icons";
@@ -23,15 +24,9 @@ library.add(fas, far, fab);
 // Antes el admin usaba mockapi y la tienda nuestro backend, por eso los productos
 // que cargabas acá no aparecían en la tienda. Ahora los dos usan product.service (backend + MongoDB).
 
-// Categorías que se usan si todavía no cargaste ninguna en /api/categories.
-// Los valores coinciden con los de data/detallesProducto.jsx.
-const CATEGORIAS_POR_DEFECTO = [
-    { value: "carteleria", label: "Cartelería" },
-    { value: "dtf-uv", label: "DTF UV" },
-    { value: "dtf-textil", label: "DTF textil" },
-    { value: "gigantografias", label: "Gigantografías" },
-    { value: "impresiones", label: "Impresiones" },
-];
+// Las categorías de la tienda salen de data/categorias.js (la misma lista del menú).
+// Si además creaste otras en /api/categories, se agregan al final del select.
+const CATEGORIAS_POR_DEFECTO = CATEGORIAS;
 
 // Saca el mensaje de error que manda el backend (ej: "Token inválido o vencido")
 function mensajeDeError(error, porDefecto) {
@@ -80,9 +75,13 @@ function AdminProductos() {
     async function obtenerCategorias() {
         try {
             const data = await getCategories();
-            if (data.length > 0) {
-                setCategorias(data.map((c) => ({ value: c.name, label: c.name })));
-            }
+            // Solo sumo las que NO están ya en la lista (comparo por valor y por nombre)
+            const yaEstan = (nombre) =>
+                CATEGORIAS.some((c) => c.value === nombre || c.label.toLowerCase() === nombre.toLowerCase());
+            const extra = data
+                .filter((c) => !yaEstan(c.name))
+                .map((c) => ({ value: c.name, label: c.name }));
+            if (extra.length > 0) setCategorias([...CATEGORIAS, ...extra]);
         } catch (error) {
             // Si falla, quedan las categorías por defecto
             console.error("Error al obtener las categorías:", error);
