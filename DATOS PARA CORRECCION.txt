@@ -1,0 +1,208 @@
+==============================================================
+  PROYECTO INTEGRADOR - E-COMMERCE LD GRÁFICA
+  Tercera entrega - Bootcamp Full Stack (EducaciónIT)
+  Alumno: Tomás Dean
+==============================================================
+
+--------------------------------------------------------------
+1. USUARIOS DE PRUEBA DE LA TIENDA
+--------------------------------------------------------------
+
+  ADMINISTRADOR
+    Email:       admin@admin.com
+    Contraseña:  1234
+    Rol:         admin
+    Puede:       entrar al panel de administración (Pedidos,
+                 Productos, Usuarios y Categorías), crear,
+                 editar y borrar productos con foto, administrar
+                 usuarios y cambiar el estado de los pedidos.
+
+  CLIENTE
+    Email:       cliente@cliente.com
+    Contraseña:  1234
+    Rol:         client
+    Puede:       comprar, ver sus pedidos y pagar con
+                 Mercado Pago. No puede entrar al panel admin.
+
+  Estos dos usuarios los crea el comando "npm run seed".
+  Las contraseñas se guardan en MongoDB hasheadas con bcrypt.
+  También se puede crear un usuario nuevo desde "Crear cuenta"
+  (ahí la contraseña tiene que tener al menos 6 caracteres).
+
+--------------------------------------------------------------
+2. LINKS
+--------------------------------------------------------------
+
+  Tienda (frontend):     http://localhost:5173
+  API (backend):         http://localhost:3000
+
+  En la carpeta "postman" está la colección para probar la API.
+  "Crear orden" guarda el link de pago en la variable
+  {{checkoutUrl}}: abrirlo en el navegador para pagar.
+
+--------------------------------------------------------------
+3. CÓMO PROBAR EL PAGO CON MERCADO PAGO (modo prueba)
+--------------------------------------------------------------
+
+  COMPRADOR DE PRUEBA (con esta cuenta se paga)
+
+    User id:                 3889433044
+    Email:                   test_user_2267100128701891955@testuser.com
+    Usuario:                 TESTUSER2267100128701891955
+    Contraseña:              OXKChBQwbz
+    Código de verificación:  433044
+
+  VENDEDOR DE PRUEBA (es la cuenta que cobra: su Access Token
+  está en el .env del backend. NO usarla para pagar, porque
+  Mercado Pago no deja que una cuenta se pague a sí misma)
+
+    User id:                 3889433042
+    Email:                   test_user_4394201956309465882@testuser.com
+    Usuario:                 TESTUSER4394201956309465882
+    Contraseña:              ZbyaorcOJk
+    Código de verificación:  433042
+
+  Pasos:
+    1. Abrir una ventana de incógnito.
+    2. Entrar a mercadopago.com.ar con la cuenta COMPRADOR
+       de prueba (los datos de arriba).
+    3. En la misma ventana, abrir la tienda e iniciar sesión
+       con cliente@cliente.com / 1234.
+    4. Entrar a un producto, elegir la medida (el precio cambia
+       según la medida; en "Medida personalizada" se escribe el
+       ancho y el alto y el precio se calcula por m²), elegir la
+       cantidad y, si se quiere, subir el archivo del diseño
+       (JPG, PNG o PDF). Agregar al carrito -> "Finalizar compra".
+    5. Completar los datos de envío (envío a domicilio o retiro
+       en el local, titular, DNI, teléfono y dirección).
+    6. Pagar con una tarjeta de prueba (ver punto 4).
+    7. Mercado Pago vuelve a la tienda: se ve la página del
+       resultado (/payment/success/<pedido>, /payment/failure/<pedido>
+       o /payment/pending/<pedido>). Si no vuelve solo, tocar
+       "Volver al sitio".
+    8. En "Mis pedidos" (cliente) y en "Pedidos" (admin) el pedido
+       aparece como "Pagado", con el medio de pago. Desde el panel
+       de admin se puede abrir el archivo que subió el cliente
+       ("Ver archivo") e imprimir el ticket del pedido.
+
+  Nota: en localhost Mercado Pago no puede avisar al webhook
+  (eso funciona cuando el proyecto está online). Por eso, al
+  volver a la tienda, la página de resultado consulta la orden
+  en el backend (GET /api/payments/verify-order/<pedido>) y el
+  pedido pasa a "Pagado" igual.
+
+--------------------------------------------------------------
+4. TARJETAS DE PRUEBA (no son reales, no se cobra nada)
+--------------------------------------------------------------
+
+  Mastercard crédito:  5031 7557 3453 0604
+  Visa crédito:        4509 9535 6623 3704
+  Vencimiento:         11/30
+  Código de seguridad: 123
+  Documento:           DNI 12345678
+
+  El NOMBRE DEL TITULAR define el resultado:
+    APRO  -> pago aprobado
+    OTHE  -> pago rechazado
+    CONT  -> pago pendiente
+
+--------------------------------------------------------------
+5. CÓMO LEVANTAR EL PROYECTO EN LOCAL
+--------------------------------------------------------------
+
+  Se necesitan dos terminales.
+
+  Backend:
+    cd ecommerce-backend
+    npm install
+    (copiar .env.example como .env y completar los datos;
+     COSTO_ENVIO es el costo del envío a domicilio, 0 = gratis)
+    npm run seed      <- crea los usuarios de prueba
+    npm run seed:productos  <- carga los productos destacados
+                               (sube sus fotos a Cloudinary)
+    npm run dev       <- queda en http://localhost:3000
+
+  Frontend:
+    cd ecommerce-frontend
+    npm install
+    (opcional: crear un .env con VITE_API_BASE_URL=http://localhost:3000;
+     si no está, la tienda usa esa misma dirección)
+    npm run dev       <- queda en http://localhost:5173
+
+--------------------------------------------------------------
+6. QUÉ INCLUYE LA ENTREGA
+--------------------------------------------------------------
+
+  Backend (Node.js + Express + MongoDB Atlas):
+    - Usuarios: registro con bcrypt, login con JWT, roles
+      admin/client, edición con avatar. El admin puede listar,
+      crear, editar y borrar usuarios.
+    - Productos: CRUD con imagen subida a Cloudinary (Multer).
+      Búsqueda y filtros por query params (qname, category,
+      featured, minStock con $gt, rango de precio), paginación
+      (limit y page), orden (sort) y select (fields).
+      Cada producto puede tener medidas con su propio precio,
+      precio por m² para medidas personalizadas y los textos de
+      su página (subtítulo, nota del precio, aviso). Son
+      opcionales: si no se cargan, se usan los de la categoría.
+    - Archivos de los clientes: POST /api/uploads/archivo sube el
+      diseño a Cloudinary (JPG, PNG o PDF, hasta 20 MB, con sesión
+      iniciada) y queda guardado en el pedido.
+    - Órdenes: el usuario sale del token. validateProducts revisa
+      en la base que cada producto exista, que haya stock y que el
+      precio no haya cambiado, y calcula el total con el precio de
+      la medida elegida (o ancho x alto x precio por m²). Cada pedido
+      guarda los datos de envío (titular, DNI, teléfono, dirección
+      o retiro en el local) y suma el costo de envío si
+      corresponde. El admin puede cambiar el estado, borrar e
+      imprimir el ticket. Los pedidos sin pagar por más de 3 días
+      se cancelan solos.
+    - Categorías: CRUD.
+    - Pagos: Mercado Pago Checkout Pro con la API de Orders.
+      Al crear el pedido (POST /api/orders) el backend lo guarda
+      como "pendiente" y en el mismo paso crea la orden de pago
+      en Mercado Pago (POST /v1/orders), con:
+        * X-Idempotency-Key = id del pedido (evita órdenes de
+          pago duplicadas),
+        * total calculado con los precios de la base,
+        * external_reference = id del pedido,
+        * URLs de retorno con el id del pedido
+          (success, failure y pending) y auto_return.
+      Guarda en el pedido el mpOrderId y el checkout_url.
+      El webhook y la verificación al volver
+      (GET /api/payments/verify-order/:orderId) consultan la orden
+      en Mercado Pago (GET /v1/orders/:id): el pedido pasa a
+      "Pagado", se guardan el medio de pago, las cuotas y el monto
+      pagado, y se descuenta el stock.
+    - Middlewares (src/middlewares/auth.js): authenticate (401,
+      verifica el token JWT) e isAdmin (403, solo admin).
+
+  Frontend (React + Vite):
+    - Carrito con OrderContext (order, count, total,
+      addItemToCart, clearCart, createOrder, checkout) y badge
+      en el navbar.
+    - Login con JWT guardado en localStorage y navbar dinámico
+      según la sesión y el rol.
+    - Rutas protegidas (ProtectedRoute) para el panel admin.
+    - Panel de usuarios conectado al backend (MongoDB).
+    - Formulario de datos de envío antes de pagar (envío o
+      retiro, con el costo de envío y el total).
+    - "Mis pedidos": el cliente ve sus pedidos y, si quedó uno
+      sin pagar, puede completar el pago.
+    - Panel de pedidos con datos de entrega, medio de pago y
+      ticket para imprimir.
+    - Productos sin stock: el botón dice "Sin stock" y no se
+      pueden agregar al carrito.
+    - Página del producto: el precio cambia según la medida
+      elegida, medida personalizada con ancho y alto, selector de
+      cantidad con el total y subida del archivo del diseño.
+    - Admin de productos: medidas con precio, precio por m² y
+      textos de la página (sección opcional desplegable).
+    - Inicio: los productos destacados salen de MongoDB.
+    - Páginas de resultado del pago (success, failure, pending):
+      verifican el pago en el backend y muestran el motivo si se
+      rechazó.
+    - Catálogo completo en "Productos" (opción "Ver todos" en el
+      menú), buscador, filtro por categoría y orden.
+
+==============================================================

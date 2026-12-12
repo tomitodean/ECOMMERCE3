@@ -1,0 +1,99 @@
+/* Formulario de datos de envío (se muestra dentro del cartel de SweetAlert) */
+.datos-envio {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+  text-align: left;
+  margin-top: 6px;
+}
+
+.datos-envio .campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.datos-envio .campo-completo {
+  grid-column: 1 / -1;
+}
+
+.datos-envio label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #22363d;
+}
+
+.datos-envio input,
+.datos-envio select,
+.datos-envio textarea {
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 11px;
+  border: 1px solid #c9d1d4;
+  border-radius: 8px;
+  background: white;
+  color: #22363d;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.datos-envio input:focus,
+.datos-envio select:focus,
+.datos-envio textarea:focus {
+  outline: 2px solid #22363d;
+  outline-offset: 1px;
+}
+
+.datos-envio textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+/* Botones "Envío a domicilio" / "Retiro en el local" */
+.datos-envio .metodos {
+  display: flex;
+  gap: 10px;
+}
+
+.datos-envio .metodo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #c9d1d4;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.datos-envio .metodo:has(input:checked) {
+  border-color: #22363d;
+  background: #eef2f3;
+}
+
+.datos-envio .metodo input {
+  width: auto;
+}
+
+/* Se ocultan cuando el cliente elige "Retiro en el local" */
+.datos-envio .solo-envio[hidden] {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .datos-envio {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Total a pagar (cambia si elige envío o retiro) */
+.datos-envio .total-envio {
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #e2e7e9;
+  font-size: 15px;
+  color: #22363d;
+  text-align: right;
+}
