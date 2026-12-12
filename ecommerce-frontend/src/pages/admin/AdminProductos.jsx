@@ -12,14 +12,8 @@ import {
 import { getDetallesProducto } from "../../data/detallesProducto.jsx";
 import { CATEGORIAS } from "../../data/categorias";
 import { useEffect, useState } from "react";
-import { library } from "@fortawesome/fontawesome-svg-core";
-import { fas } from "@fortawesome/free-solid-svg-icons";
-import { far } from "@fortawesome/free-regular-svg-icons";
-import { fab } from "@fortawesome/free-brands-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import ProductRow from "../../components/product-row/ProductRow";
 
-library.add(fas, far, fab);
 
 // Antes el admin usaba mockapi y la tienda nuestro backend, por eso los productos
 // que cargabas acá no aparecían en la tienda. Ahora los dos usan product.service (backend + MongoDB).

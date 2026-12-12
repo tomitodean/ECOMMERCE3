@@ -1,4 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+// Importo solo los 2 íconos que uso (antes se cargaba la librería entera de Font Awesome)
+import { faPenToSquare, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 
 export default function ProductRow({ product, handleEdit, handleDelete }) {
     
@@ -21,10 +23,10 @@ export default function ProductRow({ product, handleEdit, handleDelete }) {
             <td>${Number(product.precio).toLocaleString("es-AR")}</td>
             <td className="acciones">
                 <button className="btn-edit" onClick={() => handleEdit(product.id)}>
-                    <FontAwesomeIcon icon={["fas", "pen-to-square"]} />
+                    <FontAwesomeIcon icon={faPenToSquare} />
                 </button>
                 <button className="btn-delete" onClick={() => handleDelete(product.id)}>
-                    <FontAwesomeIcon icon={["fas", "trash-can"]} />
+                    <FontAwesomeIcon icon={faTrashCan} />
                 </button>
             </td>
         </tr>
