@@ -3,6 +3,20 @@ import api from "./api.js"
 // El backend guarda los productos con nombres en inglés (name, price, image, category, _id)
 // y los componentes usan nombres en español (nombre, precio, imagen, categoria, id).
 // Esta función "traduce" cada producto para que los componentes no tengan que cambiar.
+// ¿Está en promoción? Etiqueta "promocion" + un precio de promoción menor al precio normal
+function enPromocion(p) {
+  const promo = Number(p.precioPromocion) || 0
+  return p.etiqueta === "promocion" && promo > 0 && promo < Number(p.price)
+}
+
+// PRECIO CON PROMOCIÓN para cualquier medida: baja en la misma proporción que el precio base.
+// Ej: precio 20000, promoción 15000 (75%) → una medida de 28000 queda en 21000.
+// Es la MISMA cuenta del backend (orders.controller → aplicarDescuento).
+export function precioConPromocion(product, precio) {
+  if (!product.precioPromocion) return precio
+  return Math.round((precio * product.precioPromocion) / Number(product.precio))
+}
+
 export function adaptarProducto(p) {
   return {
     ...p,
@@ -14,7 +28,17 @@ export function adaptarProducto(p) {
     categoria: p.category,
     AtCreated: p.createdAt, // fecha de ingreso: la pone sola MongoDB (timestamps)
     destacado: Boolean(p.featured),
-    etiqueta: p.featured ? "destacado" : undefined, // ProductCard muestra la etiqueta "Destacado"
+    // ETIQUETA que muestra la tarjeta: la que eligió el admin (Promoción, Más vendido, Nuevo).
+    // Si no eligió ninguna pero es destacado, muestra "Destacado".
+    etiqueta: p.etiqueta || (p.featured ? "destacado" : undefined),
+    // PROMOCIÓN (misma regla que usa el backend al cobrar): vale solo si la etiqueta es
+    // "promocion" y el precio de promoción es menor que el precio. Ej: 20000 → 15000.
+    precioPromocion: enPromocion(p) ? Number(p.precioPromocion) : null,
+    // % que se muestra en la tarjeta ("-25%"). Se calcula solo, el admin no lo carga.
+    descuento: enPromocion(p) ? Math.round((1 - Number(p.precioPromocion) / Number(p.price)) * 100) : 0,
+    // Los valores tal cual están en MongoDB, para el panel de admin
+    etiquetaAdmin: p.etiqueta || "",
+    precioPromocionAdmin: Number(p.precioPromocion) || 0,
   }
 }
 
@@ -29,6 +53,11 @@ function armarFormData(datos) {
   if (datos.categoria) formData.append("category", datos.categoria)
   if (datos.stock !== undefined && !Number.isNaN(datos.stock)) formData.append("stock", datos.stock)
   if (datos.destacado !== undefined) formData.append("featured", datos.destacado ? "true" : "false")
+  // Etiqueta ("" = ninguna, "promocion", "mas-vendido", "nuevo") y precio de promoción
+  if (datos.etiqueta !== undefined) formData.append("etiqueta", datos.etiqueta ?? "")
+  if (datos.precioPromocion !== undefined) {
+    formData.append("precioPromocion", Number.isNaN(datos.precioPromocion) ? 0 : datos.precioPromocion || 0)
+  }
 
   // Textos de la página del producto. Se mandan aunque estén vacíos:
   // vacío = la tienda usa el texto de la categoría.

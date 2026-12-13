@@ -26,14 +26,29 @@ function authenticate(req, res, next) {
         // Verificamos el token y obtenemos el payload
         const payload = jwt.verify(token, SECRET);
         // Guardamos el payload en req.user para que esté disponible en las siguientes funciones
-        // (middlewares o controladores)
-        req.user = payload;
+        // (middlewares o controladores).
+        // El login guarda el id como "id", pero los controllers usan "req.user._id"
+        // (como Mongo). Dejo los dos nombres para que funcionen en todos lados.
+        req.user = { ...payload, _id: payload._id ?? payload.id };
         // Continuamos con la ejecución del siguiente middleware o controlador
         next();
 
     } catch (error) {
-        // [401] Unauthorized: token inválido o vencido
-        console.log(error);
+        // [401] Unauthorized: token vencido o inválido.
+        // El token dura 24 h (ver login en users.controller). Cuando vence, jwt.verify tira
+        // "TokenExpiredError". Lo separamos para que el frontend sepa que tiene que
+        // pedirle al cliente que vuelva a iniciar sesión.
+        if (error.name === "TokenExpiredError") {
+            // Un aviso corto alcanza: no hace falta imprimir todo el error en la terminal
+            console.log(`Sesión vencida (venció el ${error.expiredAt.toLocaleString("es-AR")})`);
+            return res.status(401).send({
+                success: false,
+                expired: true,
+                message: "Tu sesión venció. Iniciá sesión de nuevo.",
+            });
+        }
+
+        console.log("Token inválido:", error.message);
         return res.status(401).send({
             success: false,
             message: "Token inválido",

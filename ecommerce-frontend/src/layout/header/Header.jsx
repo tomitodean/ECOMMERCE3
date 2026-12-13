@@ -36,12 +36,16 @@ function Header() {
     navigate(texto ? `/products?qname=${encodeURIComponent(texto)}` : "/products")
   }
 
+  // Si ya estás en el inicio, el link no cambia de página (y ScrollAlInicio no se entera):
+  // por eso al tocar el logo o "Inicio" también subimos la pantalla, con animación suave.
+  const subirArriba = () => window.scrollTo({ top: 0, behavior: "smooth" })
+
   return (
     <header>
       {/* NAVBAR */}
       <nav className="navbar">
         {/* LOGO */}
-        <Link to="/" className="logo">
+        <Link to="/" className="logo" onClick={subirArriba}>
           {/* TU LOGO */}
           <img src={logo} alt="LD Gráfica" />
         </Link>
@@ -104,7 +108,7 @@ function Header() {
       {/* MENU */}
       <ul className="nav-menu">
         <li>
-          <NavLink to="/" className="nav-link">
+          <NavLink to="/" className="nav-link" onClick={subirArriba}>
             Inicio
           </NavLink>
         </li>

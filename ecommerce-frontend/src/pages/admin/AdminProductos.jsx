@@ -88,6 +88,8 @@ function AdminProductos() {
     }, []);
 
     const { register, handleSubmit, setValue, reset, watch } = useForm();
+    // Para mostrar el campo "Descuento (%)" solo cuando la etiqueta es "Promoción"
+    const etiquetaElegida = watch("etiqueta");
 
     // Textos de ejemplo según la categoría elegida (se muestran en gris en los campos vacíos)
     const ejemplo = getDetallesProducto(watch("categoria"));
@@ -108,6 +110,17 @@ function AdminProductos() {
                 icon: "warning",
                 title: "Falta la imagen",
                 text: "Subí una foto o pegá la URL de una imagen.",
+            });
+            return;
+        }
+
+        // En promoción, el precio de promoción tiene que ser menor al precio normal
+        // (si no, la tienda no lo mostraría como oferta)
+        if (data.etiqueta === "promocion" && !(data.precioPromocion > 0 && data.precioPromocion < data.precio)) {
+            Swal.fire({
+                icon: "warning",
+                title: "Revisá el precio de promoción",
+                text: "Tiene que ser menor al precio. Ej: precio 20000 → promoción 15000.",
             });
             return;
         }
@@ -189,6 +202,93 @@ function AdminProductos() {
         }
     }
 
+    // DESTACADO: marca o desmarca un producto como destacado directo desde la tabla,
+    // sin abrir el formulario. Primero cambia la pantalla (responde al instante) y
+    // después lo guarda en el backend. Si falla, vuelve como estaba.
+    // ETIQUETA: cambia la etiqueta de la tarjeta directo desde la tabla.
+    // Si elige "Promoción", le pregunto el precio de promoción
+    // (ej: el producto sale $20.000 y en promoción $15.000). Tiene que ser menor al precio.
+    async function handleEtiqueta(product, etiqueta) {
+        let precioPromocion = product.precioPromocionAdmin;
+
+        if (etiqueta === "promocion") {
+            const precio = Number(product.precio);
+            const { value, isConfirmed } = await Swal.fire({
+                title: "Precio de promoción",
+                html: `"${product.nombre}" sale <b>$${precio.toLocaleString("es-AR")}</b>.<br>¿A cuánto lo dejás en promoción?`,
+                input: "number",
+                inputValue: product.precioPromocionAdmin || "",
+                inputPlaceholder: `Ej: ${Math.round(precio * 0.75)}`,
+                inputAttributes: { min: 1, step: 1 },
+                showCancelButton: true,
+                confirmButtonText: "Guardar",
+                cancelButtonText: "Cancelar",
+                inputValidator: (v) =>
+                    Number(v) > 0 && Number(v) < precio
+                        ? undefined
+                        : `Tiene que ser menor a $${precio.toLocaleString("es-AR")}`,
+            });
+            // Si cancela, no cambio nada (el select vuelve solo a lo que tenía)
+            if (!isConfirmed) return;
+            precioPromocion = Number(value);
+        }
+
+        try {
+            // Mando solo la etiqueta y el precio de promoción: el resto del producto queda igual
+            const actualizado = await updateProduct(product.id, { etiqueta, precioPromocion });
+            setProducts((prev) => prev.map((p) => (p.id === product.id ? actualizado : p)));
+            Swal.fire({
+                toast: true,
+                position: "bottom-end",
+                icon: "success",
+                title: etiqueta
+                    ? `Etiqueta guardada en "${product.nombre}"`
+                    : `"${product.nombre}" quedó sin etiqueta`,
+                showConfirmButton: false,
+                timer: 1800,
+            });
+        } catch (error) {
+            console.error("Error al cambiar la etiqueta:", error);
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: mensajeDeError(error, "No se pudo cambiar la etiqueta."),
+            });
+        }
+    }
+
+    async function handleDestacado(product) {
+        const nuevoValor = !product.destacado;
+        const cambiar = (valor) =>
+            setProducts((prev) =>
+                prev.map((p) => (p.id === product.id ? { ...p, destacado: valor } : p))
+            );
+
+        cambiar(nuevoValor);
+        try {
+            // Solo mando "destacado": el backend cambia ese campo y deja el resto igual
+            await updateProduct(product.id, { destacado: nuevoValor });
+            Swal.fire({
+                toast: true,
+                position: "bottom-end",
+                icon: "success",
+                title: nuevoValor
+                    ? `"${product.nombre}" ahora es destacado`
+                    : `"${product.nombre}" ya no es destacado`,
+                showConfirmButton: false,
+                timer: 1800,
+            });
+        } catch (error) {
+            console.error("Error al cambiar destacado:", error);
+            cambiar(product.destacado);
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: mensajeDeError(error, "No se pudo cambiar el destacado."),
+            });
+        }
+    }
+
     function handleEdit(id) {
         const productToEdit = products.find((product) => product.id === id);
         if (productToEdit) {
@@ -199,6 +299,8 @@ function AdminProductos() {
             setValue("categoria", productToEdit.categoria);
             setValue("stock", productToEdit.stock);
             setValue("destacado", productToEdit.destacado);
+            setValue("etiqueta", productToEdit.etiquetaAdmin);
+            setValue("precioPromocion", productToEdit.precioPromocionAdmin || "");
             // Textos de la página del producto (vacíos = se usan los de la categoría)
             setValue("subtitulo", productToEdit.subtitulo || "");
             setValue("detallePrecio", productToEdit.detallePrecio || "");
@@ -454,6 +556,34 @@ function AdminProductos() {
                                 Destacado (aparece en el inicio)
                             </label>
                         </div>
+                        {/* ETIQUETA de la tarjeta (también se puede cambiar desde la tabla) */}
+                        <div className="form-group">
+                            <label htmlFor="etiqueta">Etiqueta</label>
+                            <select id="etiqueta" {...register("etiqueta")}>
+                                <option value="">Sin etiqueta</option>
+                                <option value="promocion">Promoción</option>
+                                <option value="mas-vendido">Más vendido</option>
+                                <option value="nuevo">Nuevo</option>
+                            </select>
+                        </div>
+                        {/* El precio de promoción solo aparece si la etiqueta es "Promoción" */}
+                        {etiquetaElegida === "promocion" && (
+                            <div className="form-group">
+                                <label htmlFor="precioPromocion">Precio de promoción ($)</label>
+                                <input
+                                    type="number"
+                                    id="precioPromocion"
+                                    {...register("precioPromocion", { valueAsNumber: true })}
+                                    min={1}
+                                    placeholder="Ej: 15000"
+                                    required
+                                />
+                                <small className="ayuda-promocion">
+                                    Ej: si el precio es $20.000 y acá ponés 15000, la tienda muestra
+                                    <s> $20.000</s> → $15.000 (-25%). Tiene que ser menor al precio.
+                                </small>
+                            </div>
+                        )}
                     </div>
                     <div className="form-actions">
                         <label htmlFor="toggle-product-form" className="btn-cancel">
@@ -501,6 +631,8 @@ function AdminProductos() {
                                     <th>Stock</th>
                                     <th>Fecha</th>
                                     <th>Precio</th>
+                                    <th>Destacado</th>
+                                    <th>Etiqueta</th>
                                     <th>Acciones</th>
                                 </tr>
                             </thead>
@@ -509,7 +641,9 @@ function AdminProductos() {
                                     return <ProductRow key={product.id} 
                                                        product={product} 
                                                        handleEdit={handleEdit}
-                                                       handleDelete={handleDelete} />;
+                                                       handleDelete={handleDelete}
+                                                       handleDestacado={handleDestacado}
+                                                       handleEtiqueta={handleEtiqueta} />;
                                 })}
                             </tbody>
                         </table>

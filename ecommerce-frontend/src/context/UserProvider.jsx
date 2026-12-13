@@ -1,10 +1,24 @@
 // Vamos a crear nuestro UserProvider para manejar el usuario logueado (login, logout, token).
-import { createContext, useEffect, useState } from "react"
+import { createContext, useCallback, useEffect, useState } from "react"
 import Swal from "sweetalert2"
 // Usamos "api" (services/api.js): ya tiene la dirección del backend + "/api"
 import api, { mensajeDeError } from "../services/api"
 
 const UserContext = createContext()
+
+// ¿El token ya venció? El token (JWT) tiene 3 partes separadas por puntos.
+// La del medio es el "payload" en base64 y trae "exp": la fecha de vencimiento en segundos.
+// Leerlo no necesita la clave secreta (eso solo hace falta para verificar que sea auténtico,
+// y eso lo hace el backend). Acá solo lo usamos para no mostrar una sesión que ya no sirve.
+function tokenVencido(token) {
+  try {
+    const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")
+    const { exp } = JSON.parse(atob(base64))
+    return Boolean(exp) && exp * 1000 <= Date.now()
+  } catch {
+    return true // si no se puede leer, lo tratamos como vencido
+  }
+}
 
 const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null)
@@ -16,10 +30,44 @@ const UserProvider = ({ children }) => {
     const userGuardado = localStorage.getItem("user")
 
     if (tokenGuardado && userGuardado) {
+      // Si la sesión guardada ya venció, la borramos en vez de mostrar "Hola, ..."
+      // (antes quedaba "logueado" en pantalla pero el backend rechazaba todo: por eso
+      // el corazón de favoritos no guardaba).
+      if (tokenVencido(tokenGuardado)) {
+        localStorage.removeItem("token")
+        localStorage.removeItem("user")
+        return
+      }
       setToken(tokenGuardado)
       setUser(JSON.parse(userGuardado))
     }
   }, [])
+
+  // Si la sesión vence mientras la página está abierta, api.js avisa con el evento
+  // "sesion-vencida" (el backend contestó 401). Cerramos la sesión y le avisamos al cliente.
+  const sesionVencida = useCallback(() => {
+    // Si ya no hay token, ya lo resolvimos (evita mostrar el cartel dos veces
+    // cuando fallan varios pedidos a la vez)
+    if (!localStorage.getItem("token")) return
+
+    localStorage.removeItem("token")
+    localStorage.removeItem("user")
+    setToken(null)
+    setUser(null)
+
+    Swal.fire({
+      icon: "warning",
+      title: "Tu sesión venció",
+      text: "Por seguridad, la sesión dura 24 horas. Iniciá sesión de nuevo para seguir.",
+      confirmButtonText: "Entendido",
+    })
+  }, [])
+
+  useEffect(() => {
+    window.addEventListener("sesion-vencida", sesionVencida)
+    // Al desmontar, sacamos el "oyente" para no dejarlo repetido
+    return () => window.removeEventListener("sesion-vencida", sesionVencida)
+  }, [sesionVencida])
 
   // Envía email y contraseña al backend. Devuelve el usuario si salió bien, o null si falló.
   const login = async (data) => {

@@ -42,7 +42,7 @@ function leerMedidas(medidas) {
 }
 
 function datosDelProducto(req) {
-    const { name, description, price, category, stock, image, featured } = req.body ?? {};
+    const { name, description, price, category, stock, image, featured, etiqueta, precioPromocion } = req.body ?? {};
     const { subtitulo, detallePrecio, tituloMedidas, medidas, aviso, precioPorM2 } = req.body ?? {};
     const datos = { name, description, price, category, stock, image, featured };
 
@@ -59,6 +59,10 @@ function datosDelProducto(req) {
     Object.entries(textos).forEach(([k, v]) => v !== undefined && (datos[k] = String(v).trim()));
     const listaMedidas = leerMedidas(medidas);
     if (listaMedidas !== undefined) datos.medidas = listaMedidas;
+
+    // Etiqueta de la tarjeta ("" = ninguna) y precio de la promoción
+    if (etiqueta !== undefined) datos.etiqueta = String(etiqueta);
+    if (precioPromocion !== undefined) datos.precioPromocion = Math.max(0, Number(precioPromocion) || 0);
 
     // Precio por m² para la medida personalizada ("" o 0 = no se ofrece)
     if (precioPorM2 !== undefined) datos.precioPorM2 = Math.max(0, Number(precioPorM2) || 0);
@@ -102,6 +106,8 @@ async function getProducts(req, res) {
         if (category) filtro.category = category;
 
         if (featured === "true") filtro.featured = true;
+        // /api/products?etiqueta=promocion → solo los productos en promoción
+        if (req.query.etiqueta) filtro.etiqueta = String(req.query.etiqueta);
 
         // $gt = "greater than" (mayor que). Ej: minStock=0 → stock > 0
         if (minStock !== undefined && minStock !== "") {

@@ -7,9 +7,11 @@ import { useFavoritos } from "../../context/useFavoritos"
 import "./ProductCard.css"
 
 // Etiquetas que puede llevar una tarjeta (se elige con product.etiqueta)
+// (las elige el admin en la tabla de productos)
 const ETIQUETAS = {
+  "promocion": "Promoción",
   "mas-vendido": "Más vendido",
-  "descuento": "Con descuento",
+  "nuevo": "Nuevo",
   "destacado": "Destacado",
 }
 
@@ -21,10 +23,12 @@ function ProductCard({ product, linkDetalle }) {
 
   const etiqueta = ETIQUETAS[product.etiqueta]
 
-  // Si el producto tiene descuento (en %), se calcula el precio final
+  // PROMOCIÓN: si está en promoción se cobra el precio de promoción
+  // (ej: antes $20.000, ahora $15.000) y se muestra el % que se ahorra.
+  // product.service ya lo resuelve: precioPromocion es null y descuento 0 si no hay promo.
   const precio = Number(product.precio)
   const descuento = Number(product.descuento) || 0
-  const precioFinal = Math.round(precio - (precio * descuento) / 100)
+  const precioFinal = product.precioPromocion ?? precio
 
   // Si el producto tiene stock 0 no se puede agregar al carrito
   const sinStock = product.stock !== undefined && Number(product.stock) <= 0

@@ -797,3 +797,87 @@ td img {
 .form-opcional > .form-grid {
     margin-top: 18px;
 }
+
+/* Interruptor "Destacado" en la tabla de productos */
+.switch-destacado {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1.5px solid rgba(255, 255, 255, .4);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .2s, border-color .2s, color .2s;
+}
+
+.switch-destacado:hover {
+    background: rgba(255, 255, 255, .08);
+}
+
+.switch-destacado-activo {
+    border-color: #ddcb0c;
+    background: rgba(221, 203, 12, .15);
+    color: #ddcb0c;
+}
+
+.switch-destacado:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
+}
+
+/* ETIQUETA (Promoción / Más vendido / Nuevo) en la tabla */
+.celda-etiqueta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.select-etiqueta {
+    padding: 6px 8px;
+    border: 1.5px solid rgba(255, 255, 255, .4);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* Las opciones del select se ven con fondo del sistema: les pongo fondo oscuro */
+.select-etiqueta option {
+    background: #1f2b2e;
+    color: #fff;
+}
+
+.btn-descuento {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent-color);
+    color: var(--text-color);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.select-etiqueta:focus-visible,
+.btn-descuento:focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
+}
+
+/* Texto de ayuda con el ejemplo del precio de promoción */
+.ayuda-promocion {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    opacity: .8;
+}

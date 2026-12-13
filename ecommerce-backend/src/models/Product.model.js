@@ -63,6 +63,20 @@ const productSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
+
+        // ETIQUETA de la tarjeta (además de "featured"):
+        //   ""            → sin etiqueta
+        //   "promocion"   → muestra el precio anterior tachado y cobra "precioPromocion"
+        //   "mas-vendido" → etiqueta "Más vendido"
+        //   "nuevo"       → etiqueta "Nuevo"
+        etiqueta: {
+            type: String,
+            enum: ["", "promocion", "mas-vendido", "nuevo"],
+            default: "",
+        },
+        // Precio de promoción (ej: antes 20000, ahora 15000). Solo se usa si la etiqueta
+        // es "promocion" y es MENOR que el precio. 0 = sin precio de promoción.
+        precioPromocion: { type: Number, min: 0, default: 0 },
     },
     {
         timestamps: true, // Agrega createdAt y updatedAt automáticamente

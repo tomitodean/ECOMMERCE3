@@ -14,6 +14,7 @@ import Login from './pages/auth/Login'
 import PublicLayout from './layout/public/PublicLayout'
 import AdminLayout from './layout/admin/AdminLayout'
 import ProtectedRoute from './components/ProtectedRoute'
+import ScrollAlInicio from './components/ScrollAlInicio'
 import PaymentResult from './pages/payment/PaymentResult'
 import MisPedidos from './pages/mis-pedidos/MisPedidos'
 import Favoritos from './pages/favoritos/Favoritos'
@@ -27,6 +28,8 @@ function App() {
   // UserProvider y OrderProvider ahora envuelven la app en main.jsx
   return (
     <>
+      {/* Al cambiar de página, sube la pantalla hasta arriba */}
+      <ScrollAlInicio />
       <Routes>
         {/* PÁGINAS DE LA TIENDA: se muestran con el Header */}
         <Route element={<PublicLayout />}>

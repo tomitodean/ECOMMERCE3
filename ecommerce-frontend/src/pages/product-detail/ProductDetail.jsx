@@ -14,7 +14,7 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons"
 import { faHeart as faHeartVacio } from "@fortawesome/free-regular-svg-icons"
-import { getProductById, subirArchivoCliente } from "../../services/product.service"
+import { getProductById, subirArchivoCliente, precioConPromocion } from "../../services/product.service"
 import { mensajeDeError } from "../../services/api"
 import { useCart } from "../../context/CartContext"
 import { useFavoritos } from "../../context/useFavoritos"
@@ -200,16 +200,23 @@ function ProductDetail() {
   const esPersonalizada = Boolean(medidaElegida?.personalizada)
   const medidaPersonalizadaValida = esPersonalizada && Number(ancho) > 0 && Number(alto) > 0
 
-  let precioUnitario = null // null = todavía no se puede saber (falta elegir)
+  // PROMOCIÓN: si está en promoción, todos los precios bajan en la misma proporción
+  // (ej: 20000 → 15000 es el 75%). La cuenta está en product.service → precioConPromocion.
+  const descuento = Number(product.descuento) || 0 // solo para mostrar "-25%"
+  const conDescuento = (precio) => precioConPromocion(product, precio)
+
+  let precioLista = null // precio sin descuento. null = todavía no se puede saber (falta elegir)
   if (esPersonalizada) {
-    if (medidaPersonalizadaValida) precioUnitario = precioPersonalizado(product, ancho, alto)
+    if (medidaPersonalizadaValida) precioLista = precioPersonalizado(product, ancho, alto)
   } else if (medidaElegida) {
-    precioUnitario = medidaElegida.precio ?? Number(product.precio)
+    precioLista = medidaElegida.precio ?? Number(product.precio)
   }
+  const precioUnitario = precioLista !== null ? conDescuento(precioLista) : null
 
   // Antes de elegir: si las medidas tienen precios distintos, muestro "Desde" el más barato
   const preciosPosibles = medidas.filter((m) => !m.personalizada).map((m) => m.precio ?? Number(product.precio))
-  const precioDesde = Math.min(Number(product.precio), ...preciosPosibles)
+  const precioDesdeLista = Math.min(Number(product.precio), ...preciosPosibles)
+  const precioDesde = conDescuento(precioDesdeLista)
   const hayPreciosDistintos = new Set([...preciosPosibles, Number(product.precio)]).size > 1 || product.precioPorM2 > 0
 
   const total = precioUnitario !== null ? precioUnitario * cantidad : null
@@ -262,6 +269,13 @@ function ProductDetail() {
           {detalles.subtitulo && <p className="detalle-bajada">{detalles.subtitulo}</p>}
 
           {/* El precio cambia según la medida elegida (aria-live: el lector de pantalla lo anuncia) */}
+          {/* Precio anterior tachado + el % (solo si está en promoción) */}
+          {descuento > 0 && (
+            <p className="detalle-precio-anterior">
+              <span className="precio-tachado">{formatoPrecio(precioLista ?? precioDesdeLista)}</span>
+              <span className="porcentaje-descuento">-{descuento}%</span>
+            </p>
+          )}
           <p className="detalle-precio" aria-live="polite">
             {precioUnitario !== null
               ? formatoPrecio(precioUnitario)
@@ -286,7 +300,7 @@ function ProductDetail() {
                       {medida.nombre}
                       {/* Si la medida tiene su propio precio, lo muestro en el botón */}
                       {medida.precio !== null && medida.precio !== undefined && (
-                        <span className="detalle-btn-precio">{formatoPrecio(medida.precio)}</span>
+                        <span className="detalle-btn-precio">{formatoPrecio(conDescuento(medida.precio))}</span>
                       )}
                     </button>
                   )

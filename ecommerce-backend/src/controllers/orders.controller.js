@@ -77,7 +77,24 @@ class ErrorDePedido extends Error {
 //   - Sin medida, o una medida sin precio → el precio base del producto
 // Devuelve { precio, medida } (medida = el texto que se guarda en el pedido)
 // o tira un ErrorDePedido si la medida no es válida.
+// PROMOCIÓN: el admin carga el precio de promoción (ej: 20000 → 15000).
+// El precio base pasa a ser el de promoción, y las otras medidas bajan en la misma
+// proporción (15000 / 20000 = 75%). Redondeado a pesos.
+// Es la MISMA cuenta que hacen la tarjeta y la página del producto en el frontend.
+function aplicarDescuento(productDB, precio) {
+    const precioBase = Number(productDB.price);
+    const promo = Number(productDB.precioPromocion) || 0;
+    const enPromocion = productDB.etiqueta === "promocion" && promo > 0 && promo < precioBase;
+    return enPromocion ? Math.round((precio * promo) / precioBase) : precio;
+}
+
 function precioSegunMedida(productDB, item) {
+    const { precio, medida } = precioSinDescuento(productDB, item);
+    return { precio: aplicarDescuento(productDB, precio), medida };
+}
+
+// Precio de lista según la medida (sin descuento)
+function precioSinDescuento(productDB, item) {
     // Medida personalizada: ancho y alto en centímetros
     if (item.personalizada) {
         const ancho = Number(item.personalizada.ancho);

@@ -395,3 +395,12 @@
 .detalle-archivo-quitar:hover {
     opacity: 1;
 }
+
+/* PROMOCIÓN: precio anterior tachado arriba del precio
+   (las clases .precio-tachado y .porcentaje-descuento son las mismas de la tarjeta) */
+.detalle-precio-anterior {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+}

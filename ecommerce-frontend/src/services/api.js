@@ -25,6 +25,26 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+// INTERCEPTOR DE RESPUESTAS: se ejecuta cuando vuelve CADA respuesta.
+// Si el backend contesta 401 a un pedido que llevaba token, quiere decir que la sesión
+// venció (el token dura 24 h) o que el token ya no sirve. Avisamos con un "evento" del
+// navegador y el UserProvider cierra la sesión y le pide al cliente que entre de nuevo.
+// El login no cuenta: ahí un 401 es "contraseña incorrecta", no sesión vencida.
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const mandabaToken = Boolean(error.config?.headers?.Authorization);
+        const esLogin = error.config?.url?.includes("/users/login");
+
+        if (error.response?.status === 401 && mandabaToken && !esLogin) {
+            window.dispatchEvent(new Event("sesion-vencida"));
+        }
+
+        // Igual devolvemos el error, para que cada pantalla haga lo suyo (ej: deshacer el corazón)
+        return Promise.reject(error);
+    }
+);
+
 // Convierte cualquier error de axios en un mensaje que entienda un CLIENTE.
 // El detalle técnico queda en la consola (F12) para nosotros, no en la pantalla.
 //   - El servidor respondió con un mensaje (ej: "Credenciales inválidas") → mostramos ese.
