@@ -33,8 +33,18 @@
 2. LINKS
 --------------------------------------------------------------
 
-  Tienda (frontend):     http://localhost:5173
-  API (backend):         http://localhost:3000
+  ONLINE (Render):
+    Tienda (frontend):   https://ldgrafica-tienda.onrender.com
+    API (backend):       https://ldgrafica-backend.onrender.com
+                         (ej: https://ldgrafica-backend.onrender.com/api/products)
+
+    Ojo: el backend está en el plan gratis de Render y "se duerme"
+    si nadie lo usa por un rato. La primera vez puede tardar unos
+    50 segundos en mostrar los productos: esperar y recargar.
+
+  EN LOCAL:
+    Tienda (frontend):   http://localhost:5173
+    API (backend):       http://localhost:3000
 
   En la carpeta "postman" está la colección para probar la API.
   "Crear orden" guarda el link de pago en la variable
